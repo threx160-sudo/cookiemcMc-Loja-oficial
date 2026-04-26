@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>CookieMC Painel</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  display: flex;
+  background: linear-gradient(135deg, #ff7a00, #ffcc00);
+  color: white;
+}
+
+/* MENU */
+.sidebar {
+  width: 220px;
+  height: 100vh;
+  background: #1e1e2f;
+  padding: 20px;
+}
+
+.menu button {
+  width: 100%;
+  padding: 10px;
+  margin-top: 10px;
+  background: #ff8c00;
+  border: none;
+  color: white;
+  cursor: pointer;
+}
+
+.connect {
+  background: #00c3ff;
+  font-weight: bold;
+}
+
+/* MAIN */
+.main {
+  flex: 1;
+  padding: 20px;
+}
+
+/* COOKIE SEM ANIMAÇÃO */
+.cookie {
+  font-size: 60px;
+}
+
+/* PRODUTOS */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px,1fr));
+  gap: 20px;
+}
+
+.produto {
+  background: #ff8c00;
+  padding: 20px;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.comprar {
+  background: green;
+  color: white;
+}
+
+/* CARRINHO */
+.carrinho {
+  position: fixed;
+  right: -350px;
+  top: 0;
+  width: 320px;
+  height: 100%;
+  background: #111;
+  padding: 20px;
+  transition: right 0.4s ease;
+  box-shadow: -5px 0 20px rgba(0,0,0,0.5);
+}
+
+.carrinho.ativo {
+  right: 0;
+}
+
+.remover {
+  background: red;
+  color: white;
+}
+
+/* MODAL */
+.modal {
+  display: none;
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.8);
+  justify-content: center;
+  align-items: center;
+}
+
+.modal-box {
+  background: #1e1e2f;
+  padding: 20px;
+  border-radius: 10px;
+  width: 300px;
+}
+
+.modal input {
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px;
+}
+
+/* CHUVA */
+.chuva-cookies {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.cookie-anim {
+  position: absolute;
+  top: 0;
+  animation: cair linear infinite;
+}
+
+@keyframes cair {
+  100% { transform: translateY(100vh); }
+}
+</style>
+</head>
+
+<body>
+
+<!-- MENU -->
+<div class="sidebar">
+  <h2>🍪 CookieMC</h2>
+
+  <button class="connect" onclick="conectar()">🎮 Conecte já (Java)</button>
+  <p id="online">👥 Online: carregando...</p>
+
+  <div class="menu">
+    <button onclick="abrirCarrinho()">🛒 Carrinho</button>
+    <button onclick="window.open('https://discord.gg/YXUr5nnZ')">💬 Discord</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <div class="cookie">🍪</div>
+  <h1>Loja Oficial - cookiemc.funserver.top</h1>
+
+  <div class="grid">
+
+    <div class="produto">
+      <h3>BETA</h3>
+      <p>R$49,99</p>
+      <button class="comprar" onclick="abrirModal('BETA',49.99)">Comprar</button>
+    </div>
+
+    <div class="produto">
+      <h3>COOKIE</h3>
+      <p>R$35,00</p>
+      <button class="comprar" onclick="abrirModal('COOKIE',35)">Comprar</button>
+    </div>
+
+    <div class="produto">
+      <h3>VIP</h3>
+      <p>R$19,99</p>
+      <button class="comprar" onclick="abrirModal('VIP',19.99)">Comprar</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- CARRINHO -->
+<div class="carrinho" id="carrinho">
+  <h2>Carrinho</h2>
+  <div id="lista"></div>
+  <p id="total">Total: R$0</p>
+  <button onclick="comprarTudo()">Comprar Tudo</button>
+</div>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <h3 id="nomeProduto"></h3>
+    <p id="precoProduto"></p>
+
+    <input id="cupomInput" placeholder="Cupom">
+    <input id="nickMinecraft" placeholder="Nick Minecraft">
+    <input id="nickDiscord" placeholder="Nick Discord">
+
+    <button onclick="finalizarCompra()">Finalizar</button>
+  </div>
+</div>
+
+<!-- CHUVA -->
+<div class="chuva-cookies"></div>
+
+<script>
+
+let carrinho = JSON.parse(localStorage.getItem("carrinho")) || [];
+let produtoAtual = {};
+let cupomUsado = JSON.parse(localStorage.getItem("cupomUsado")) || false;
+
+const ip = "cookiemc.funserver.top";
+
+/* 🎮 CONECTAR (JAVA CORRETO) */
+function conectar(){
+  navigator.clipboard.writeText(ip);
+  alert("IP copiado! 🎮\n\nAbra o Minecraft Java > Multiplayer > Adicionar servidor:\n" + ip);
+}
+
+/* 👥 ONLINE */
+async function atualizarStatus(){
+  try {
+    let res = await fetch("https://api.mcsrvstat.us/2/" + ip);
+    let data = await res.json();
+
+    document.getElementById("online").innerText =
+      data.online
+        ? "👥 Online: " + data.players.online + "/" + data.players.max
+        : "🔴 Offline";
+
+  } catch {
+    document.getElementById("online").innerText = "⚠ erro ao carregar";
+  }
+}
+atualizarStatus();
+setInterval(atualizarStatus, 30000);
+
+/* CARRINHO */
+function abrirCarrinho(){
+  document.getElementById("carrinho").classList.toggle("ativo");
+}
+
+function abrirModal(nome, preco){
+  produtoAtual = {nome, preco};
+  document.getElementById("nomeProduto").innerText = nome;
+  document.getElementById("precoProduto").innerText = "R$"+preco;
+  document.getElementById("modal").style.display = "flex";
+}
+
+function finalizarCompra(){
+  let cupom = document.getElementById("cupomInput").value.trim().toUpperCase();
+  let precoFinal = produtoAtual.preco;
+  let usouCupom = false;
+
+  if((cupom === "PZINN10" || cupom === "THREX10") && !cupomUsado){
+    precoFinal *= 0.8;
+    cupomUsado = true;
+    localStorage.setItem("cupomUsado", true);
+    alert("Cupom aplicado 🔥");
+  }
+
+  carrinho.push({nome: produtoAtual.nome, preco: precoFinal, usouCupom});
+  localStorage.setItem("carrinho", JSON.stringify(carrinho));
+
+  atualizarCarrinho();
+  document.getElementById("modal").style.display = "none";
+}
+
+function atualizarCarrinho(){
+  let lista = document.getElementById("lista");
+  let total = 0;
+  lista.innerHTML = "";
+
+  carrinho.forEach((item,i)=>{
+    total += item.preco;
+    lista.innerHTML += `
+      <p>${item.nome} - R$${item.preco}
+      <button class="remover" onclick="remover(${i})">X</button></p>`;
+  });
+
+  document.getElementById("total").innerText = "Total: R$"+total;
+}
+
+function remover(i){
+  carrinho.splice(i,1);
+  localStorage.setItem("carrinho", JSON.stringify(carrinho));
+  atualizarCarrinho();
+}
+
+function comprarTudo(){
+  alert("Compra feita 🔥");
+  carrinho = [];
+  localStorage.removeItem("carrinho");
+  atualizarCarrinho();
+}
+
+/* CHUVA COOKIES */
+function criarCookie(){
+  let c = document.createElement("div");
+  c.className = "cookie-anim";
+  c.innerHTML = "🍪";
+  c.style.left = Math.random()*100 + "vw";
+  c.style.animationDuration = (Math.random()*3+2)+"s";
+  document.querySelector(".chuva-cookies").appendChild(c);
+  setTimeout(()=>c.remove(),5000);
+}
+setInterval(criarCookie,150);
+
+atualizarCarrinho();
+
+</script>
+
+</body>
+</html>

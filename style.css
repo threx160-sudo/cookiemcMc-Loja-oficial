@@ -1,0 +1,106 @@
+body {
+  margin: 0;
+  font-family: Arial;
+  background: linear-gradient(180deg, #0f0f1a, #0a0a12);
+  color: white;
+}
+
+/* HEADER */
+header {
+  background: #141424;
+  padding: 20px;
+  text-align: center;
+  border-bottom: 1px solid #2a2a3a;
+}
+
+header h1 {
+  color: #c77dff;
+}
+
+/* BOTÃO DISCORD */
+.discord {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 10px 20px;
+  background: linear-gradient(45deg, #7b2cbf, #c77dff);
+  color: white;
+  text-decoration: none;
+  border-radius: 8px;
+  transition: 0.3s;
+}
+
+.discord:hover {
+  transform: scale(1.05);
+}
+
+/* LOJA */
+.loja {
+  display: flex;
+  justify-content: center;
+  gap: 25px;
+  padding: 40px;
+}
+
+/* CARDS */
+.card {
+  background: #1a1a2e;
+  border-radius: 15px;
+  width: 230px;
+  padding: 20px;
+  text-align: center;
+  position: relative;
+  transition: 0.3s;
+  box-shadow: 0 0 0px transparent;
+}
+
+/* EFEITO HOVER */
+.card:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 0 25px #c77dff55;
+}
+
+/* TAG EM CIMA */
+.tag {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: #7b2cbf;
+  padding: 5px 10px;
+  font-size: 12px;
+  border-radius: 6px;
+}
+
+/* IMAGEM DO PERSONAGEM */
+.card img {
+  width: 100px;
+  margin: 10px 0;
+}
+
+/* TITULO */
+.card h2 {
+  margin: 10px 0;
+}
+
+/* PREÇO */
+.preco {
+  font-size: 20px;
+  color: #c77dff;
+  margin: 10px 0;
+}
+
+/* BOTÃO */
+button {
+  background: linear-gradient(45deg, #7b2cbf, #c77dff);
+  border: none;
+  padding: 10px;
+  width: 100%;
+  border-radius: 8px;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover {
+  transform: scale(1.05);
+}
